@@ -45,7 +45,7 @@ async function catalogPDF(data, { fa, faText, date }) {
     y += h + 30;
   }
   if (data.notes) { // متن پایین کاتالوگ، خط‌های بلند شکسته می‌شوند
-    const lines = wrap(data.notes, 1000, '600 38px Vazirmatn');
+    const lines = wrap(faText(data.notes), 1000, '600 38px Vazirmatn');
     if (y + 40 + Math.min(lines.length, 25) * 72 > H - 110) page();
     y += 40;
     for (const l of lines) { if (y + 50 > H - 110) { page(); y += 40 } text(l, W / 2, y + 40, 38, { a: 'center', w: 600 }); y += 72 }

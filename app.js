@@ -40,7 +40,7 @@ function drawCatalog() {
         ${p.specs?.length ? `<dl class="specs">${p.specs.map(x => `<div><dt>${esc(x.name)}</dt><dd>${esc(faText(x.value))}</dd></div>`).join('')}</dl>` : ''}${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ''}
       </div></article>`;
   }).join('');
-  $('#notes').textContent = data.notes; $('#notes').hidden = !data.notes;
+  $('#notes').textContent = faText(data.notes); $('#notes').hidden = !data.notes;
   $$('.item').forEach(el => { drawStage(el); watch.observe($('.stage', el)) });
 }
 
@@ -167,7 +167,7 @@ cata.classList.add('loading');
   const wait = ms => new Promise(r => setTimeout(r, ms)), box = $('#load'), pic = src => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = src });
   const ready = Promise.all([engine, document.fonts.ready, pic('images/veins.webp'), ...data.products.flatMap(p => p.photos.slice(0, 1).map(f => pic(f.src)))]);
   if (location.hash !== '#panel') await Promise.all([wait(LOAD_MIN), Promise.race([ready, wait(LOAD_MAX)])]);
-  const done = () => { cata.classList.remove('loading'); box.remove(); hello() };
+  const done = () => { cata.classList.remove('loading'); box.remove(); endWave(); hello() };
   if (calm || !box.offsetWidth) return done();
   // خط طلایی کامل می‌شود
   const line = $('.glint'); line.style.strokeDashoffset = getComputedStyle(line).strokeDashoffset; line.style.animation = 'none'; line.getBoundingClientRect();
@@ -177,15 +177,23 @@ cata.classList.add('loading');
   // هر نیمه با حرکت نرم کوچک می‌شود و در گوشه‌ی خودش می‌نشیند
   const c = cata.getBoundingClientRect(), t = $('.wave-top').getBoundingClientRect(), ease = 'cubic-bezier(.65,0,.2,1)';
   const to = (el, x, y) => { const r = el.getBoundingClientRect(); return `translate(${x - r.left}px,${y - r.top}px) scale(${t.width / r.width})` };
-  const a = $('.half.a'), b = $('.half.b'), corner = to(b, c.left + cata.clientLeft + cata.clientWidth - t.width, c.bottom - t.height);
-  const up = a.animate([{ transform: 'none' }, { transform: to(a, t.left, t.top) }], { duration: 1500, easing: ease, fill: 'forwards' });
-  const down = b.animate([{ transform: 'none' }, { transform: corner }], { duration: 1500, easing: ease, fill: 'forwards' });
-  await Promise.all([up.finished, down.finished]);
-  cata.classList.remove('loading'); a.remove(); hello();
-  // جای همیشگی موج پایین ته کاتالوگ است؛ این یکی از پایین صفحه بیرون می‌رود
-  await b.animate([{ transform: corner, opacity: 1 }, { transform: `translateY(${t.height}px) ` + corner, opacity: 0 }], { duration: 700, delay: 350, easing: 'ease-in', fill: 'forwards' }).finished;
-  box.remove();
+  const a = $('.half.a'), b = $('.half.b'), far = 1.7;      // far: موج پایین چقدر از گوشه رد شود
+  const move = (el, x, y) => el.animate([{ transform: 'none' }, { transform: to(el, x, y) }], { duration: 1500, easing: ease, fill: 'forwards' }).finished;
+  // موج بالا سر جایش می‌نشیند؛ موج پایین بدون توقف از گوشه‌ی پایین بیرون می‌رود و ته کاتالوگ دوباره دیده می‌شود
+  await Promise.all([move(a, t.left, t.top), move(b, c.left + cata.clientLeft + cata.clientWidth - t.width + t.width * far, c.bottom - t.height + t.height * far)]);
+  cata.classList.remove('loading'); box.remove(); endWave(); hello();
 })();
+
+/* ---------- موج پایین: اولین باری که ته کاتالوگ دیده شود، از گوشه وارد می‌شود ---------- */
+function endWave() {      // بعد از تمام شدن بارگذاری صدا زده می‌شود
+  if (calm) return;
+  const wave = $('.wave-bottom'); wave.classList.add('wait');
+  new IntersectionObserver((es, io) => {
+    if (!es.some(e => e.isIntersecting)) return;
+    io.disconnect(); wave.classList.remove('wait');
+    wave.animate([{ transform: 'translate(110%,110%) rotate(180deg)' }, { transform: 'rotate(180deg)' }], { duration: 1100, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  }, { root: cata, threshold: .35 }).observe($('.end'));
+}
 
 /* ---------- دانلود PDF ---------- */
 const inClaude = window.claude?.use ? window.claude.use('downloads').catch(() => null) : null;
@@ -212,7 +220,7 @@ function drawPanel() {
     <button class="stock" type="button" role="switch" aria-checked="${p.on}" data-do="stock"><span>${p.on ? 'موجوده' : 'موجود نیست'}</span><i></i></button>
   </article>`).join('') || '<p>هنوز محصولی نیست. دکمه‌ی پایین رو بزن تا اولی رو اضافه کنی.</p>';
 }
-const drawNote = () => $('#note-now').textContent = data.notes || 'الان متنی نیست.';
+const drawNote = () => $('#note-now').textContent = faText(data.notes) || 'الان متنی نیست.';
 const draw = () => { drawCatalog(); drawPanel(); drawNote() };
 
 let before, timer;
@@ -257,7 +265,7 @@ function price(p, i) {
 }
 
 $('#note-edit').onclick = () => open(`<h2 tabindex="-1" autofocus>متن پایین کاتالوگ</h2>
-  <label for="n-text">هر چی بنویسی، همون پایین کاتالوگ و PDF میاد<textarea id="n-text" rows="5">${esc(data.notes)}</textarea></label>${ends('ذخیره‌ی متن')}`, () => {
+  <label for="n-text">هر چی بنویسی، همون پایین کاتالوگ و PDF میاد<textarea id="n-text" rows="5">${esc(faText(data.notes))}</textarea></label>${ends('ذخیره‌ی متن')}`, () => {
   const t = $('#n-text').value.trim(); dlg.close(); change(t ? 'متن عوض شد' : 'متن برداشته شد', () => data.notes = t);
 });
 
