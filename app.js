@@ -357,15 +357,14 @@ $('#add').onclick = () => edit();
 $('#reset').onclick = () => change('نمونه‌ی اول برگشت', () => data = copy(START));
 
 /* ---------- صفحه‌ها: #catalog فقط کاتالوگ (لینک مغازه‌دار)، #panel فقط پنل ---------- */
-const wide = matchMedia('(min-width:1000px)');
 let tab = 'catalog';
 function view() {
   const h = location.hash.slice(1);
-  document.body.dataset.view = h === 'catalog' ? 'shop' : wide.matches && h !== 'panel' ? 'both' : tab;
+  document.body.dataset.view = h === 'catalog' ? 'shop' : tab;
   $$('[data-go]').forEach(b => b.setAttribute('aria-pressed', b.dataset.go === tab));
 }
 if (location.hash === '#panel') tab = 'panel';
 $$('[data-go]').forEach(b => b.onclick = () => { tab = b.dataset.go; view() });
-wide.addEventListener('change', view); addEventListener('hashchange', view);
+addEventListener('hashchange', view);
 view(); draw();
 }

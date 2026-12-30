@@ -5,24 +5,23 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--navy);color:var(--text);font:16px/1.6 Vazirmatn,Tahoma,sans-serif;display:flex;flex-direction:column}
+body{margin:0;background:#030712;color:var(--text);font:16px/1.6 Vazirmatn,Tahoma,sans-serif;display:flex;flex-direction:column}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
 h1,h2,h3,p{margin:0}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
+/* ---------- قاب موبایل: در دسکتاپ هم همین عرض، وسط صفحه ---------- */
+:root{--phone:430px}
+.switch,.views{width:100%;max-width:var(--phone);margin-inline:auto}
+
 /* ---------- تعویض صفحه ---------- */
 .switch{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px 16px;background:#060D16}
 .switch button{height:44px;border-radius:8px;font-weight:600;color:var(--dim)}
 .switch [aria-pressed=true]{background:var(--gold);color:var(--navy)}
-.views{flex:1;min-height:0;display:grid}
+.views{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr)}
 .view{overflow-y:auto;height:100%}
 body[data-view=catalog] #panel,body[data-view=panel] #catalog,body[data-view=shop] :is(.switch,#panel){display:none}
-@media(min-width:1000px){
-  body[data-view=both] .switch{display:none}
-  body[data-view=both] .views{grid-template-columns:minmax(0,1fr) 430px}
-}
-
 /* ---------- بارگذاری ---------- */
 #catalog,#load{grid-area:1/1}
 #load{position:relative;z-index:5;overflow:hidden;container-type:size;animation:bail 0s 12s forwards}
@@ -42,8 +41,8 @@ body[data-view=catalog] #panel,body[data-view=panel] #catalog,body[data-view=sho
 body[data-view=panel] #load{display:none}
 
 /* ---------- کاتالوگ ---------- */
-/* زمینه: سرمه‌ای --deep به --navy، رویش رگه‌های طلایی خیلی کم‌رنگ. شدت رگه‌ها با --veins (هر چه کمتر، پررنگ‌تر) */
-#catalog{--veins:92%;container-type:inline-size;background:linear-gradient(100deg,color-mix(in srgb,var(--deep) var(--veins),transparent),color-mix(in srgb,var(--deep) var(--veins),transparent) 55%,color-mix(in srgb,var(--navy) var(--veins),transparent)),url(images/veins.webp) center/cover,var(--deep)}
+/* زمینه: گرادیانت آبی روشن به سرمه‌ای تیره، رویش رگه‌های خیلی کم‌رنگ. شدت رگه‌ها با --veins (هر چه بیشتر، کم‌رنگ‌تر) */
+#catalog{--veins:97.5%;clip-path:inset(0);--dim:#BCCAD8;container-type:inline-size;background:linear-gradient(160deg,color-mix(in srgb,#2F63B5 var(--veins),transparent),color-mix(in srgb,#16386F var(--veins),transparent) 42%,color-mix(in srgb,#040A18 var(--veins),transparent)),url(images/veins.webp) center/cover,var(--deep)}
 .head{position:relative;overflow:hidden;padding:18px 20px 22px;text-align:center}
 .wave{position:absolute;pointer-events:none}
 .wave{overflow:visible;clip-path:inset(-20% -10% -10% 0)}
@@ -58,9 +57,9 @@ body[data-view=panel] #load{display:none}
 .cats{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none;padding:0 20px;border-bottom:1px solid var(--rule)}
 .cats button{flex:none;height:46px;font-weight:600;color:var(--dim);border-bottom:3px solid transparent}
 .cats [aria-pressed=true]{color:var(--text);border-color:var(--gold)}
-.item{border-top:1px solid var(--rule);background:rgba(12,29,60,.62)}
+.item{border-top:1px solid var(--rule);background:rgba(12,29,60,.3);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .stage{--s:1;position:relative;height:340px;overflow:hidden;display:grid;place-items:center;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;
-  background:radial-gradient(ellipse 72% 66% at 50% 46%,#4F78B4,#35588F 34%,#1D3A6B 66%,rgba(16,38,76,.35))}
+  background:radial-gradient(ellipse 75% 62% at 50% 44%,rgba(104,150,216,.75),rgba(74,117,184,.5) 38%,rgba(50,88,150,.2) 70%,transparent)}
 .stage:active{cursor:grabbing}
 .stage:focus-visible{outline-offset:-4px}
 .knob{position:relative;z-index:1;width:300px;height:300px;transform:scale(calc(var(--s)*var(--z,1)));transition:transform .45s cubic-bezier(.3,1.3,.5,1);background:center/contain no-repeat}
@@ -104,15 +103,7 @@ body[data-view=panel] #load{display:none}
 .specs dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 .desc{margin-top:14px;padding:0 12px;line-height:1.9;white-space:pre-line;overflow-wrap:anywhere}
 .out .knob,.out .stage img{filter:grayscale(.7);opacity:.6}
-@container(min-width:620px){
-  .head{padding:28px 32px 30px}.head h1{font-size:36px}.head .en{font-size:32px}:is(.wave-top,.wave-bottom){width:clamp(180px,26cqw,290px)}.end{min-height:360px}.notes{padding-top:120px;font-size:19px}
-  .item{display:grid;grid-template-columns:1.1fr 1fr}
-  .stage{height:auto;min-height:420px}
-  .info{padding:30px 28px;align-self:center}
-}
-@container(min-width:1000px){.item>.info{padding-inline:56px;max-width:600px}.stage{min-height:500px}}
-
-.end{position:relative;overflow:hidden;min-height:300px;border-top:1px solid var(--rule)}
+.end{position:relative;overflow:hidden;min-height:220px;border-top:1px solid var(--rule)}
 .notes{position:relative;z-index:1;padding:28px 20px 0;text-align:center;font-size:17px;font-weight:600;line-height:2.1;white-space:pre-line;overflow-wrap:anywhere}
 
 /* ---------- مدیریت محصولات ---------- */
@@ -144,7 +135,7 @@ body[data-view=panel] #load{display:none}
 #toast button{flex:none;height:44px;padding:0 16px;border-radius:8px;background:var(--gold);color:var(--ink);font-weight:700}
 
 /* ---------- پنجره‌ها ---------- */
-dialog{color-scheme:light;position:fixed;inset:auto 0 0;width:100%;max-width:500px;max-height:94dvh;overflow-y:auto;margin:0 auto;border:0;border-radius:18px 18px 0 0;padding:20px 18px 18px;background:#fff;color:var(--ink)}
+dialog{color-scheme:light;position:fixed;inset:auto 0 0;width:100%;max-width:var(--phone);max-height:94dvh;overflow-y:auto;margin:0 auto;border:0;border-radius:18px 18px 0 0;padding:20px 18px 18px;background:#fff;color:var(--ink)}
 dialog[open]{animation:rise .2s ease-out}
 @keyframes rise{from{transform:translateY(40px)}}
 dialog::backdrop{background:rgba(6,13,22,.7)}
