@@ -115,7 +115,7 @@ body[data-view=panel] #load{display:none}
 .end{position:relative;overflow:hidden;min-height:300px;border-top:1px solid var(--rule)}
 .notes{position:relative;z-index:1;padding:28px 20px 0;text-align:center;font-size:17px;font-weight:600;line-height:2.1;white-space:pre-line;overflow-wrap:anywhere}
 
-/* ---------- پنل حامد ---------- */
+/* ---------- مدیریت محصولات ---------- */
 #panel{color-scheme:light;background:var(--paper);color:var(--ink);position:relative;display:flex;flex-direction:column}
 #panel :focus-visible,dialog :focus-visible{outline-color:#B07A12}
 .scroll{flex:1;overflow-y:auto;padding:16px 16px 24px}
